@@ -1,4 +1,4 @@
-# SOPFlow — Localhost + Vercel edition
+# SOPFlow — Product Management Assignment 
 
 A lightweight business operations workspace for writing, editing, publishing, assigning, and tracking standard operating procedures (SOPs). Claude drafts the content using its own model and calls SOPFlow through the Model Context Protocol (MCP). SOPFlow contains **no AI API key and no AI inference calls**.
 
