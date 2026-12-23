@@ -1,0 +1,1798 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#122c2a" />
+    <title>SOPFlow · Operations workspace</title>
+    <style>
+      :root {
+        --ink: #162f2b;
+        --muted: #687a76;
+        --accent: #126b58;
+        --accent-dark: #0e4f42;
+        --bg: #f3f6f3;
+        --white: #fff;
+        --line: #dfe7e1;
+        --light: #e8f4ed;
+        --nav: #153732;
+        --nav-muted: #acc4ba;
+        --shadow: 0 8px 25px #18352b0b;
+        --red: #a44437;
+        --gold: #8f6016;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        font-size: 16px;
+      }
+      body {
+        margin: 0;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #83bda9;
+        outline-offset: 2px;
+      }
+      button {
+        border: 0;
+      }
+      a {
+        color: var(--accent);
+      }
+      .layout {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 248px minmax(0, 1fr);
+      }
+      .sidebar {
+        background: var(--nav);
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        padding: 27px 16px;
+        gap: 34px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+      .brand {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 0 12px;
+      }
+      .brand-mark {
+        border-radius: 11px;
+        background: #b3e0bd;
+        color: var(--nav);
+        font-weight: 900;
+        display: grid;
+        place-items: center;
+        width: 41px;
+        height: 41px;
+        font-size: 23px;
+      }
+      .brand-name {
+        font-size: 23px;
+        letter-spacing: -1px;
+        font-weight: 800;
+      }
+      .brand-label {
+        color: var(--nav-muted);
+        font-size: 12px;
+        margin-top: 1px;
+      }
+      .navlabel {
+        font-size: 12px;
+        letter-spacing: 0.11em;
+        color: #91b1a6;
+        font-weight: 700;
+        padding: 0 12px;
+        margin-bottom: 10px;
+      }
+      .navbtn {
+        width: 100%;
+        background: transparent;
+        color: #c4d5cc;
+        padding: 13px 12px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: flex-start;
+        border-radius: 9px;
+        text-align: left;
+        font-size: 14px;
+        margin: 3px 0;
+        font-weight: 550;
+      }
+      .navbtn.active {
+        background: #315c50;
+        color: #fff;
+      }
+      .navbtn:hover {
+        background: #285348;
+      }
+      .navicon {
+        width: 22px;
+        text-align: center;
+        font-size: 19px;
+      }
+      .sidebar-bottom {
+        margin-top: auto;
+      }
+      .workspace {
+        border-top: 1px solid #426059;
+        padding: 16px 8px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #dae9b2;
+        color: #2a4c33;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+      .workspace strong {
+        font-size: 14px;
+        display: block;
+        max-width: 150px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .workspace small {
+        font-size: 12px;
+        color: var(--nav-muted);
+      }
+      .top {
+        height: 76px;
+        background: white;
+        border-bottom: 1px solid var(--line);
+        padding: 0 36px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .top-path {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .top-path b {
+        color: var(--ink);
+        font-weight: 650;
+      }
+      .top-actions {
+        display: flex;
+        gap: 10px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 9px;
+        padding: 11px 15px;
+        font-size: 14px;
+        font-weight: 680;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background 0.15s;
+        min-height: 43px;
+      }
+      .primary {
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 2px 6px #126b5820;
+      }
+      .primary:hover {
+        background: var(--accent-dark);
+      }
+      .secondary {
+        background: #fff;
+        color: #24433a;
+        border: 1px solid #cbdcd0;
+      }
+      .secondary:hover {
+        background: #f2f7f3;
+      }
+      .quiet {
+        background: transparent;
+        color: var(--accent);
+      }
+      .quiet:hover {
+        background: var(--light);
+      }
+      .danger {
+        background: #fff2ee;
+        color: var(--red);
+        border: 1px solid #f5d6ce;
+      }
+      .content {
+        max-width: 1450px;
+        margin: auto;
+        padding: 34px 36px 48px;
+      }
+      .headerline {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+        margin-bottom: 25px;
+      }
+      .eyebrow {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--accent);
+        letter-spacing: 0.045em;
+        margin-bottom: 9px;
+      }
+      h1 {
+        font-size: 34px;
+        line-height: 1.14;
+        margin: 0 0 9px;
+        letter-spacing: -1.35px;
+        font-weight: 800;
+      }
+      h2 {
+        font-size: 21px;
+        margin: 0;
+        letter-spacing: -0.45px;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 22px;
+      }
+      .stat {
+        background: #fff;
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
+      .stat-name {
+        font-size: 14px;
+        font-weight: 650;
+        color: var(--muted);
+        margin: 12px 0 6px;
+      }
+      .stat-val {
+        font-size: 32px;
+        font-weight: 780;
+        letter-spacing: -1px;
+        line-height: 1.05;
+      }
+      .stat-note {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 9px;
+        line-height: 1.4;
+      }
+      .stat-icon {
+        background: #e7f1eb;
+        color: var(--accent);
+        border-radius: 9px;
+        width: 33px;
+        height: 33px;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        font-weight: 800;
+      }
+      .stat:nth-child(2) .stat-icon {
+        background: #e5f2e7;
+        color: #39794c;
+      }
+      .stat:nth-child(3) .stat-icon {
+        background: #f6eddb;
+        color: #a07628;
+      }
+      .stat:nth-child(4) .stat-icon {
+        background: #e7edf3;
+        color: #526f87;
+      }
+      .banner {
+        border: 1px solid #b5d8c5;
+        border-radius: 13px;
+        background: linear-gradient(107deg, #e4f3e8, #f1f8ef);
+        padding: 20px 23px;
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 18px;
+      }
+      .banner p {
+        font-size: 14px;
+        margin-top: 5px;
+        color: #527265;
+      }
+      .banner h3 {
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: -0.3px;
+      }
+      .banner-main {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+      }
+      .plug {
+        font-size: 22px;
+        width: 45px;
+        height: 45px;
+        background: #d1e8d7;
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+      .section {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        margin-bottom: 22px;
+      }
+      .sectionhead {
+        padding: 20px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .sectionhead p {
+        font-size: 13px;
+        margin-top: 4px;
+      }
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 0 22px 18px;
+        flex-wrap: wrap;
+      }
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border: 1px solid #d6e0d8;
+        border-radius: 9px;
+        padding: 0 11px;
+        color: #758982;
+        min-width: 190px;
+        flex: 1;
+        max-width: 375px;
+      }
+      .search input {
+        width: 100%;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        padding: 10px 0;
+        outline: 0;
+        font-size: 14px;
+      }
+      .search:focus-within {
+        outline: 2px solid #83bda9;
+      }
+      .filter {
+        border: 1px solid #d6e0d8;
+        padding: 10px 12px;
+        border-radius: 9px;
+        background: white;
+        color: #37544b;
+        font-size: 14px;
+      }
+      .tablewrap {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: left;
+        min-width: 660px;
+      }
+      thead {
+        background: #f7f9f7;
+        color: #647973;
+        font-size: 12px;
+        letter-spacing: 0.025em;
+      }
+      th {
+        padding: 12px 20px;
+        font-weight: 650;
+      }
+      td {
+        padding: 15px 20px;
+        border-top: 1px solid #edf1ed;
+        vertical-align: middle;
+        font-size: 14px;
+      }
+      tbody tr:hover {
+        background: #fbfdfb;
+      }
+      .procedure {
+        display: flex;
+        gap: 11px;
+        align-items: center;
+      }
+      .docicon {
+        width: 38px;
+        height: 42px;
+        background: #eaf1ed;
+        border: 1px solid #d7e7dc;
+        border-radius: 7px;
+        color: #39775e;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+      .proctitle {
+        font-weight: 700;
+        display: block;
+        max-width: 390px;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 4px;
+        display: block;
+      }
+      .pill {
+        display: inline-flex;
+        gap: 6px;
+        white-space: nowrap;
+        padding: 5px 8px;
+        border-radius: 6px;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 650;
+        background: #eaf3ed;
+        color: #286343;
+      }
+      .pill.draft {
+        background: #f5ebd9;
+        color: #886018;
+      }
+      .pill.done {
+        background: #e4f3e7;
+        color: #21693b;
+      }
+      .pill.pending {
+        background: #eef1f7;
+        color: #526e87;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        display: inline-block;
+      }
+      .row-actions {
+        display: flex;
+        gap: 6px;
+      }
+      .smallbtn {
+        background: #fff;
+        border: 1px solid #d7e2d8;
+        padding: 8px 10px;
+        border-radius: 7px;
+        color: #36574c;
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .smallbtn:hover {
+        background: #eef6ef;
+      }
+      .empty {
+        padding: 42px 20px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .empty strong {
+        display: block;
+        color: var(--ink);
+        font-size: 17px;
+        margin: 8px 0;
+      }
+      .empty p {
+        font-size: 14px;
+      }
+      .footerline {
+        padding: 13px 22px;
+        border-top: 1px solid #edf1ed;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .runsgrid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+      }
+      .run-card {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
+      .run-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .run-card h3 {
+        margin: 0 0 6px;
+        font-size: 18px;
+      }
+      .run-card p {
+        font-size: 13px;
+      }
+      .progress {
+        height: 7px;
+        background: #e7ede7;
+        border-radius: 9px;
+        overflow: hidden;
+        margin: 13px 0 6px;
+      }
+      .progress span {
+        display: block;
+        background: var(--accent);
+        height: 100%;
+        border-radius: 9px;
+      }
+      .run-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 16px;
+      }
+      .modal-shell {
+        position: fixed;
+        inset: 0;
+        background: #112b26a8;
+        backdrop-filter: blur(3px);
+        z-index: 20;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+      }
+      .modal-shell.open {
+        display: flex;
+      }
+      .modal {
+        background: white;
+        max-width: 650px;
+        width: 100%;
+        max-height: 92vh;
+        border-radius: 16px;
+        box-shadow: 0 20px 60px #10291e55;
+        overflow: auto;
+      }
+      .modalhead {
+        padding: 22px 24px 18px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .modalhead p {
+        font-size: 14px;
+        margin-top: 6px;
+      }
+      .close {
+        background: #edf2ed;
+        border-radius: 8px;
+        color: #44655a;
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        font-size: 21px;
+      }
+      .modalbody {
+        padding: 22px 24px;
+      }
+      .modalfoot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+        border-top: 1px solid var(--line);
+        padding: 16px 24px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        margin-bottom: 17px;
+      }
+      .field label {
+        font-size: 14px;
+        font-weight: 700;
+        color: #314e43;
+      }
+      .field input,
+      .field textarea,
+      .field select {
+        border: 1px solid #cddbd1;
+        border-radius: 8px;
+        padding: 11px 12px;
+        background: #fff;
+        color: var(--ink);
+        min-width: 0;
+      }
+      .field textarea {
+        resize: vertical;
+        min-height: 75px;
+      }
+      .formgrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .stepslabel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 10px 0;
+      }
+      .stepslabel strong {
+        font-size: 14px;
+      }
+      .stepeditor {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 8px 0;
+      }
+      .stepno {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--accent);
+        background: #e4efe7;
+        width: 27px;
+        height: 27px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .stepeditor input {
+        flex: 1;
+        min-width: 0;
+        border: 1px solid #d0ddd3;
+        border-radius: 8px;
+        padding: 11px 10px;
+        color: var(--ink);
+        font-size: 14px;
+      }
+      .stepeditor button {
+        background: #f0f4f0;
+        color: #426458;
+        border-radius: 6px;
+        padding: 8px 9px;
+        font-weight: 650;
+      }
+      .stepeditor .remove {
+        color: #a44437;
+      }
+      .copybox {
+        display: flex;
+        border: 1px solid #cfddd3;
+        border-radius: 9px;
+        overflow: hidden;
+        margin: 8px 0 15px;
+      }
+      .copybox input {
+        border: 0;
+        background: #f7faf7;
+        padding: 12px;
+        flex: 1;
+        min-width: 0;
+        color: #1f5142;
+        font-size: 13px;
+      }
+      .copybox button {
+        border-radius: 0;
+      }
+      .instruction-list {
+        padding: 0 0 0 22px;
+        color: #405e53;
+        line-height: 1.65;
+        font-size: 14px;
+      }
+      .prompt {
+        border: 1px solid #cee0d1;
+        background: #f4f8f4;
+        border-radius: 9px;
+        padding: 13px;
+        font-size: 14px;
+        color: #34554a;
+        line-height: 1.55;
+        margin: 10px 0;
+      }
+      .warning {
+        font-size: 13px;
+        color: #795d2c;
+        background: #fbf3de;
+        padding: 12px;
+        border-radius: 9px;
+        margin: 8px 0;
+      }
+      .error {
+        color: #a44437;
+        font-size: 13px;
+        margin-top: 7px;
+      }
+      .toast {
+        position: fixed;
+        z-index: 40;
+        bottom: 24px;
+        right: 24px;
+        background: #173d32;
+        color: white;
+        max-width: calc(100vw - 48px);
+        padding: 14px 18px;
+        border-radius: 10px;
+        box-shadow: 0 8px 24px #102a2180;
+        display: none;
+        font-size: 14px;
+      }
+      .toast.show {
+        display: block;
+      }
+      .checkrow {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        padding: 14px 3px;
+        border-bottom: 1px solid var(--line);
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      .checkrow input {
+        accent-color: var(--accent);
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        margin: 0;
+      }
+      .checkrow.checked {
+        color: var(--muted);
+        text-decoration: line-through;
+      }
+      .welcome {
+        max-width: 670px;
+        margin: 13vh auto 0;
+        text-align: center;
+        padding: 48px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 19px;
+        box-shadow: var(--shadow);
+      }
+      .welcome-mark {
+        margin: 0 auto 20px;
+        width: 70px;
+        height: 70px;
+        border-radius: 18px;
+        background: #cfebd2;
+        color: var(--nav);
+        font-size: 36px;
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+      }
+      .welcome h1 {
+        font-size: 39px;
+      }
+      .welcome p {
+        margin: 8px auto 24px;
+        max-width: 490px;
+      }
+      .welcome .field {
+        text-align: left;
+        max-width: 400px;
+        margin: 20px auto 12px;
+      }
+      .welcome .btn {
+        width: 100%;
+        max-width: 400px;
+      }
+      .welcome-divider {
+        margin: 25px 0 10px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .mobile-title {
+        display: none;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .hidden {
+        display: none !important;
+      }
+      @media (max-width: 1100px) {
+        .layout {
+          grid-template-columns: 205px minmax(0, 1fr);
+        }
+        .sidebar {
+          padding: 24px 12px;
+        }
+        .content {
+          padding: 28px 24px;
+        }
+        .top {
+          padding: 0 24px;
+        }
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 700px) {
+        .layout {
+          display: block;
+        }
+        .sidebar {
+          position: static;
+          height: auto;
+          padding: 12px;
+          gap: 10px;
+        }
+        .brand {
+          padding: 0 4px;
+        }
+        .brand-mark {
+          width: 34px;
+          height: 34px;
+          font-size: 19px;
+        }
+        .brand-name {
+          font-size: 20px;
+        }
+        .brand-label,
+        .navlabel,
+        .sidebar-bottom {
+          display: none;
+        }
+        .nav {
+          display: flex;
+          gap: 5px;
+        }
+        .navbtn {
+          width: auto;
+          padding: 9px 10px;
+          margin: 0;
+          font-size: 13px;
+          gap: 5px;
+          flex: 1;
+          justify-content: center;
+          white-space: nowrap;
+        }
+        .navicon {
+          display: none;
+        }
+        .top {
+          height: auto;
+          padding: 12px 16px;
+          flex-wrap: wrap;
+        }
+        .top-path {
+          font-size: 13px;
+        }
+        .top-actions .btn {
+          font-size: 12px;
+          padding: 9px 10px;
+          min-height: 36px;
+        }
+        .content {
+          padding: 24px 14px 32px;
+        }
+        .headerline {
+          align-items: flex-start;
+          flex-direction: column;
+          margin-bottom: 17px;
+        }
+        h1 {
+          font-size: 28px;
+        }
+        .stats {
+          gap: 9px;
+        }
+        .stat {
+          padding: 15px;
+        }
+        .stat-val {
+          font-size: 28px;
+        }
+        .banner {
+          padding: 15px;
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .sectionhead,
+        .toolbar {
+          padding-left: 14px;
+          padding-right: 14px;
+        }
+        .sectionhead {
+          flex-wrap: wrap;
+        }
+        .runsgrid {
+          grid-template-columns: 1fr;
+        }
+        .welcome {
+          margin: 18px 0;
+          padding: 24px 18px;
+        }
+        .welcome h1 {
+          font-size: 29px;
+        }
+        .formgrid {
+          grid-template-columns: 1fr;
+        }
+        .modal {
+          max-height: 95vh;
+        }
+        .modalbody,
+        .modalhead,
+        .modalfoot {
+          padding: 16px;
+        }
+        .stepeditor {
+          gap: 4px;
+        }
+        .stepeditor button {
+          padding: 8px 6px;
+        }
+        .stepno {
+          width: 23px;
+          height: 23px;
+        }
+        .modalfoot .btn {
+          flex: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">✓</div>
+          <div>
+            <div class="brand-name">SOPFlow</div>
+            <div class="brand-label">Operations workspace</div>
+          </div>
+        </div>
+        <div class="nav">
+          <div class="navlabel">WORKSPACE</div>
+          <button class="navbtn active" data-view="overview">
+            <span class="navicon">▦</span>Overview</button
+          ><button class="navbtn" data-view="library">
+            <span class="navicon">▤</span>Procedures</button
+          ><button class="navbtn" data-view="assignments">
+            <span class="navicon">☑</span>Assignments
+          </button>
+        </div>
+        <div class="sidebar-bottom">
+          <button class="navbtn" id="sidebarConnect">
+            <span class="navicon">⌁</span>Claude integration</button
+          ><button class="navbtn" id="switchWorkspace">
+            <span class="navicon">⇄</span>Switch workspace
+          </button>
+          <div class="workspace">
+            <div class="avatar" id="avatar">S</div>
+            <div>
+              <strong id="workspaceName">SOPFlow</strong
+              ><small>Shared workspace</small>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main>
+        <header class="top">
+          <div class="top-path">
+            Workspace / <b id="breadcrumb">Overview</b>
+          </div>
+          <div class="top-actions">
+            <button class="btn secondary" id="refresh" title="Refresh data">
+              ⟳ Refresh</button
+            ><button class="btn secondary" id="connect">⌁ Connect Claude</button
+            ><button class="btn primary" id="new">＋ New procedure</button>
+          </div>
+        </header>
+        <div class="content" id="content" aria-live="polite"></div>
+      </main>
+    </div>
+    <div class="modal-shell" id="modalShell" role="presentation">
+      <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+      >
+        <div class="modalhead">
+          <div>
+            <h2 id="modalTitle"></h2>
+            <p id="modalSubtitle"></p>
+          </div>
+          <button class="close" id="modalClose" aria-label="Close dialog">
+            ×
+          </button>
+        </div>
+        <div class="modalbody" id="modalBody"></div>
+        <div class="modalfoot" id="modalFoot"></div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const esc = (v) =>
+        String(v ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const attr = esc;
+      const validToken = (v) => /^[a-f0-9]{48}$/.test(v || "");
+      let stored = "";
+      try {
+        stored = localStorage.getItem("sopflow-workspace") || "";
+      } catch (e) {}
+      let token =
+        new URLSearchParams(location.hash.slice(1)).get("workspace") || stored;
+      if (!validToken(token)) token = "";
+      let state = { name: "SOPFlow", sops: [], runs: [] },
+        view = "overview",
+        query = "",
+        filter = "all",
+        loading = false,
+        toastTimer;
+      const cacheToken = (t) => {
+        token = t;
+        try {
+          if (t) localStorage.setItem("sopflow-workspace", t);
+          else localStorage.removeItem("sopflow-workspace");
+        } catch (e) {}
+        history.replaceState(
+          {},
+          "",
+          location.pathname + (t ? "#workspace=" + t : ""),
+        );
+      };
+      const workspaceLink = () => location.origin + "/#workspace=" + token;
+      const mcpLink = () => location.origin + "/connect/" + token + "/mcp";
+      async function api(path, method = "GET", body) {
+        const res = await fetch(path, {
+          method,
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: "Bearer " + token } : {}),
+          },
+          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        });
+        const data = await res
+          .json()
+          .catch(() => ({ error: "Unexpected response" }));
+        if (!res.ok) throw new Error(data.error || "Request failed");
+        return data;
+      }
+      function toast(message) {
+        $("toast").textContent = message;
+        $("toast").classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(
+          () => $("toast").classList.remove("show"),
+          3500,
+        );
+      }
+      function showError(message) {
+        const el = $("formError");
+        if (el) el.textContent = message;
+        else toast(message);
+      }
+      async function copy(value) {
+        try {
+          await navigator.clipboard.writeText(value);
+          toast("Copied to clipboard");
+        } catch (e) {
+          const field = document.createElement("textarea");
+          field.value = value;
+          document.body.appendChild(field);
+          field.select();
+          const ok = document.execCommand("copy");
+          field.remove();
+          toast(
+            ok ? "Copied to clipboard" : "Select and copy the link manually.",
+          );
+        }
+      }
+      const fmt = (d) =>
+        d
+          ? new Date(d.length === 10 ? d + "T00:00:00" : d).toLocaleDateString(
+              "en",
+              { month: "short", day: "numeric", year: "numeric" },
+            )
+          : "No due date";
+      function status(s) {
+        return (
+          '<span class="pill ' +
+          (s === "draft" ? "draft" : "") +
+          '"><span class="dot"></span>' +
+          (s === "draft" ? "Draft" : "Published") +
+          "</span>"
+        );
+      }
+      function renderNav() {
+        document
+          .querySelectorAll("[data-view]")
+          .forEach((b) =>
+            b.classList.toggle("active", b.dataset.view === view),
+          );
+        $("breadcrumb").textContent = {
+          overview: "Overview",
+          library: "Procedures",
+          assignments: "Assignments",
+        }[view];
+        $("workspaceName").textContent = state.name;
+        $("avatar").textContent = state.name.slice(0, 1).toUpperCase();
+        [
+          "new",
+          "connect",
+          "refresh",
+          "sidebarConnect",
+          "switchWorkspace",
+        ].forEach((id) => ($(id).disabled = !token));
+      }
+      function welcome() {
+        renderNav();
+        $("content").innerHTML =
+          '<section class="welcome"><div class="welcome-mark">✓</div><div class="eyebrow">STANDARD OPERATING PROCEDURES</div><h1>Make good work repeatable.</h1><p>Write procedures with Claude, review them with your team, and track checklist completion in one shared workspace.</p><form id="startForm"><div class="field"><label for="startName">Workspace name</label><input id="startName" required maxlength="80" placeholder="e.g. Acme Operations" value="Demo Operations"></div><button class="btn primary" id="startButton" type="submit">Create workspace</button><div class="error" id="formError"></div></form><div class="welcome-divider">Have a shared workspace link?</div><form id="joinForm"><div class="field"><input id="joinLink" aria-label="Shared workspace link" placeholder="Paste workspace link or access code"></div><button class="btn secondary" type="submit">Open workspace</button></form></section>';
+        $("startForm").onsubmit = async (e) => {
+          e.preventDefault();
+          $("startButton").disabled = true;
+          $("startButton").textContent = "Creating…";
+          try {
+            const data = await api("/api/workspaces", "POST", {
+              name: $("startName").value,
+            });
+            cacheToken(data.token);
+            await load();
+            toast("Workspace created");
+          } catch (err) {
+            showError(err.message);
+            $("startButton").disabled = false;
+            $("startButton").textContent = "Create workspace";
+          }
+        };
+        $("joinForm").onsubmit = async (e) => {
+          e.preventDefault();
+          const raw = $("joinLink").value.trim();
+          let t = raw;
+          try {
+            t = new URLSearchParams(new URL(raw).hash.slice(1)).get(
+              "workspace",
+            );
+          } catch (e) {}
+          if (!validToken(t)) {
+            showError("Paste a valid workspace link or access code.");
+            return;
+          }
+          cacheToken(t);
+          await load();
+        };
+      }
+      function stats() {
+        const pub = state.sops.filter((s) => s.status === "published").length,
+          drafts = state.sops.length - pub,
+          finished = state.runs.filter(
+            (r) => r.completed.length === r.steps.length,
+          ).length;
+        const all = state.runs.reduce((n, r) => n + r.steps.length, 0),
+          done = state.runs.reduce((n, r) => n + r.completed.length, 0);
+        return (
+          '<div class="stats">' +
+          [
+            [
+              "▤",
+              "Total procedures",
+              state.sops.length,
+              "In your procedure library",
+            ],
+            ["✓", "Published", pub, "Ready for your team"],
+            ["⌁", "Drafts", drafts, "Awaiting manager review"],
+            [
+              "☑",
+              "Task completion",
+              all ? Math.round((100 * done) / all) + "%" : "0%",
+              finished + " of " + state.runs.length + " assignments completed",
+            ],
+          ]
+            .map(
+              (a) =>
+                '<article class="stat"><div class="stat-icon">' +
+                a[0] +
+                '</div><div class="stat-name">' +
+                a[1] +
+                '</div><div class="stat-val">' +
+                a[2] +
+                '</div><div class="stat-note">' +
+                a[3] +
+                "</div></article>",
+            )
+            .join("") +
+          "</div>"
+        );
+      }
+      function heading(title, subtitle, action) {
+        return (
+          '<div class="headerline"><div><h1>' +
+          esc(title) +
+          "</h1><p>" +
+          esc(subtitle) +
+          "</p></div>" +
+          (action || "") +
+          "</div>"
+        );
+      }
+      function tableRows() {
+        const arr = state.sops.filter(
+          (s) =>
+            (filter === "all" || s.status === filter) &&
+            [s.title, s.department, s.description, s.source]
+              .join(" ")
+              .toLowerCase()
+              .includes(query.toLowerCase()),
+        );
+        if (!arr.length)
+          return '<tr><td colspan="6"><div class="empty"><strong>No matching procedures</strong><p>Create a new procedure or change your filters.</p></div></td></tr>';
+        return arr
+          .map(
+            (s) =>
+              '<tr><td><div class="procedure"><div class="docicon">▤</div><div><span class="proctitle">' +
+              esc(s.title) +
+              '</span><span class="sub">' +
+              s.steps.length +
+              " steps · " +
+              esc(s.source) +
+              "</span></div></div></td><td>" +
+              esc(s.department) +
+              "</td><td>" +
+              status(s.status) +
+              "</td><td>" +
+              fmt(s.updated_at) +
+              '</td><td><div class="row-actions"><button class="smallbtn" data-edit="' +
+              s.id +
+              '">Edit</button><button class="smallbtn" data-assign="' +
+              s.id +
+              '" ' +
+              (s.status === "draft" ? 'disabled title="Publish first"' : "") +
+              ">Assign</button></div></td></tr>",
+          )
+          .join("");
+      }
+      function library() {
+        return (
+          '<section class="section"><div class="sectionhead"><div><h2>Procedure library</h2><p>Review, update, and publish your standard operating procedures.</p></div><button class="btn secondary" data-action="create">＋ Add procedure</button></div><div class="toolbar"><div class="search">⌕<input id="search" type="search" placeholder="Search procedures…" aria-label="Search procedures" value="' +
+          attr(query) +
+          '"></div><select id="filter" class="filter" aria-label="Filter status"><option value="all" ' +
+          (filter === "all" ? "selected" : "") +
+          '>All statuses</option><option value="published" ' +
+          (filter === "published" ? "selected" : "") +
+          '>Published</option><option value="draft" ' +
+          (filter === "draft" ? "selected" : "") +
+          '>Drafts</option></select></div><div class="tablewrap"><table><thead><tr><th>Procedure name</th><th>Department</th><th>Status</th><th>Last updated</th><th>Actions</th></tr></thead><tbody id="tableRows">' +
+          tableRows() +
+          '</tbody></table></div><div class="footerline">' +
+          state.sops.length +
+          " procedures in workspace</div></section>"
+        );
+      }
+      function runCards(list) {
+        if (!list.length)
+          return '<section class="section empty"><strong>No checklist assignments yet</strong><p>Publish a procedure and assign it to an employee to start tracking progress.</p><button class="btn secondary" style="margin-top:16px" data-action="library">Open procedure library</button></section>';
+        return (
+          '<div class="runsgrid">' +
+          list
+            .map((r) => {
+              const n = r.completed.length,
+                total = r.steps.length,
+                done = n === total;
+              return (
+                '<article class="run-card"><div class="run-head"><div><h3>' +
+                esc(r.title) +
+                "</h3><p>" +
+                esc(r.assignee) +
+                " · " +
+                fmt(r.due_date) +
+                '</p></div><span class="pill ' +
+                (done ? "done" : "pending") +
+                '">' +
+                (done ? "Completed" : "In progress") +
+                '</span></div><div class="progress" aria-label="' +
+                n +
+                " of " +
+                total +
+                ' steps completed"><span style="width:' +
+                Math.round((100 * n) / total) +
+                '%"></span></div><p>' +
+                n +
+                " of " +
+                total +
+                ' steps completed</p><div class="run-foot"><span>Checklist assignment</span><button class="smallbtn" data-run="' +
+                r.id +
+                '">Open checklist</button></div></article>'
+              );
+            })
+            .join("") +
+          "</div>"
+        );
+      }
+      function render() {
+        renderNav();
+        if (!token) {
+          welcome();
+          return;
+        }
+        let content;
+        if (view === "overview") {
+          content =
+            heading(
+              "Operations overview",
+              "A clear view of your procedures and team progress.",
+            ) +
+            stats() +
+            '<div class="banner"><div class="banner-main"><div class="plug">⌁</div><div><h3>Bring your procedures to life with Claude</h3><p>Claude writes the steps. SOPFlow keeps them editable, assignable, and available.</p></div></div><button class="btn primary" data-action="connect">Set up MCP connector</button></div>' +
+            library() +
+            '<div class="headerline" style="margin-top:30px;margin-bottom:12px"><div><h2>Recent assignments</h2><p>Track employee checklist progress.</p></div><button class="btn quiet" data-action="assignments">View all</button></div>' +
+            runCards(state.runs.slice(0, 4));
+        } else if (view === "library") {
+          content =
+            heading(
+              "Procedures",
+              "Create a reliable playbook for the way your business works.",
+            ) + library();
+        } else {
+          content =
+            heading(
+              "Assignments",
+              "See who is responsible for each checklist and what remains to be done.",
+              '<button class="btn secondary" data-action="library">Assign a procedure</button>',
+            ) + runCards(state.runs);
+        }
+        $("content").innerHTML = content;
+        const s = $("search");
+        if (s)
+          s.oninput = () => {
+            query = s.value;
+            $("tableRows").innerHTML = tableRows();
+          };
+        const f = $("filter");
+        if (f)
+          f.onchange = () => {
+            filter = f.value;
+            $("tableRows").innerHTML = tableRows();
+          };
+      }
+      async function load(silent = false) {
+        if (!token) {
+          welcome();
+          return;
+        }
+        if (loading) return;
+        loading = true;
+        try {
+          const data = await api("/api/dashboard");
+          state = data;
+          render();
+          if (!silent && view === "overview")
+            document.title = "SOPFlow · " + state.name;
+        } catch (err) {
+          if (!silent) {
+            const text = err.message;
+            cacheToken("");
+            welcome();
+            showError(text);
+          }
+        } finally {
+          loading = false;
+        }
+      }
+      function navigate(v) {
+        view = v;
+        query = "";
+        filter = "all";
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      function modal(title, subtitle, body, foot) {
+        $("modalTitle").textContent = title;
+        $("modalSubtitle").textContent = subtitle;
+        $("modalBody").innerHTML = body;
+        $("modalFoot").innerHTML = foot;
+        $("modalShell").classList.add("open");
+        document.body.style.overflow = "hidden";
+        setTimeout(() => {
+          const el = $("modalBody").querySelector(
+            "input,button,select,textarea",
+          );
+          if (el) el.focus();
+          else $("modalClose").focus();
+        }, 30);
+      }
+      function closeModal() {
+        $("modalShell").classList.remove("open");
+        document.body.style.overflow = "";
+      }
+      function procedureEditor(s) {
+        const editing = !!s;
+        let steps = s ? [...s.steps] : ["", ""];
+        modal(
+          editing ? "Edit procedure" : "New procedure",
+          editing
+            ? "Update the saved procedure. Existing assignments keep their original steps."
+            : "Create a standard operating procedure for your team.",
+          '<form id="sopForm"><div class="field"><label for="sopTitle">Procedure title</label><input id="sopTitle" required maxlength="120" value="' +
+            attr(s?.title || "") +
+            '" placeholder="e.g. Customer onboarding"></div><div class="formgrid"><div class="field"><label for="sopDept">Department</label><input id="sopDept" required maxlength="80" value="' +
+            attr(s?.department || "General") +
+            '"></div><div class="field"><label for="sopStatus">Status</label><select id="sopStatus"><option value="draft" ' +
+            (s?.status !== "published" ? "selected" : "") +
+            '>Draft</option><option value="published" ' +
+            (s?.status === "published" ? "selected" : "") +
+            '>Published</option></select></div></div><div class="field"><label for="sopDesc">Description</label><textarea id="sopDesc" maxlength="1000" placeholder="What is this procedure for?">' +
+            esc(s?.description || "") +
+            '</textarea></div><div class="stepslabel"><strong>Checklist steps</strong><button type="button" class="btn quiet" id="addStep">＋ Add step</button></div><div id="stepList"></div><div class="error" id="formError"></div></form>',
+          '<button class="btn secondary" data-close>Cancel</button>' +
+            (editing
+              ? '<button class="btn danger" id="deleteSop">Delete</button>'
+              : "") +
+            '<button class="btn primary" type="submit" form="sopForm" id="saveSop">' +
+            (editing ? "Save changes" : "Create procedure") +
+            "</button>",
+        );
+        const sync = () => {
+          steps = [...document.querySelectorAll(".stepinput")].map(
+            (el) => el.value,
+          );
+        };
+        function drawSteps() {
+          const el = $("stepList");
+          el.innerHTML = steps
+            .map(
+              (text, i) =>
+                '<div class="stepeditor"><span class="stepno">' +
+                (i + 1) +
+                '</span><input class="stepinput" aria-label="Step ' +
+                (i + 1) +
+                '" maxlength="500" required value="' +
+                attr(text) +
+                '" placeholder="Describe this action"><button type="button" data-move="' +
+                i +
+                '" ' +
+                (i === 0 ? "disabled" : "") +
+                ' aria-label="Move step up">↑</button><button type="button" class="remove" data-remove="' +
+                i +
+                '" ' +
+                (steps.length === 1 ? "disabled" : "") +
+                ' aria-label="Remove step">×</button></div>',
+            )
+            .join("");
+          el.querySelectorAll("[data-remove]").forEach(
+            (b) =>
+              (b.onclick = () => {
+                sync();
+                steps.splice(Number(b.dataset.remove), 1);
+                drawSteps();
+              }),
+          );
+          el.querySelectorAll("[data-move]").forEach(
+            (b) =>
+              (b.onclick = () => {
+                sync();
+                const i = Number(b.dataset.move);
+                [steps[i - 1], steps[i]] = [steps[i], steps[i - 1]];
+                drawSteps();
+              }),
+          );
+        }
+        drawSteps();
+        $("addStep").onclick = () => {
+          sync();
+          if (steps.length >= 30) return toast("Maximum 30 steps");
+          steps.push("");
+          drawSteps();
+          document.querySelector(".stepeditor:last-child input").focus();
+        };
+        $("sopForm").onsubmit = async (e) => {
+          e.preventDefault();
+          sync();
+          const data = {
+            title: $("sopTitle").value,
+            department: $("sopDept").value,
+            description: $("sopDesc").value,
+            status: $("sopStatus").value,
+            steps,
+          };
+          $("saveSop").disabled = true;
+          try {
+            await api(
+              editing ? "/api/sops/" + s.id : "/api/sops",
+              editing ? "PATCH" : "POST",
+              data,
+            );
+            closeModal();
+            await load(true);
+            toast(editing ? "Procedure updated" : "Procedure created");
+          } catch (err) {
+            showError(err.message);
+            $("saveSop").disabled = false;
+          }
+        };
+        if (editing)
+          $("deleteSop").onclick = () => {
+            modal(
+              "Delete procedure?",
+              "Existing checklist assignments will remain available.",
+              "<p>Delete <strong>" +
+                esc(s.title) +
+                "</strong> from the procedure library?</p>",
+              '<button class="btn secondary" id="cancelDelete">Back</button><button class="btn danger" id="confirmDelete">Delete procedure</button>',
+            );
+            $("cancelDelete").onclick = () => procedureEditor(s);
+            $("confirmDelete").onclick = async () => {
+              try {
+                await api("/api/sops/" + s.id, "DELETE");
+                closeModal();
+                await load(true);
+                toast("Procedure deleted");
+              } catch (e) {
+                toast(e.message);
+              }
+            };
+          };
+      }
+      function assignEditor(s) {
+        modal(
+          "Assign procedure",
+          "Create a checklist for an employee to complete.",
+          '<p style="margin-bottom:18px"><strong>' +
+            esc(s.title) +
+            "</strong> · " +
+            s.steps.length +
+            ' steps</p><form id="assignForm"><div class="field"><label for="assignee">Employee name</label><input id="assignee" required maxlength="100" placeholder="e.g. Priya Sharma"></div><div class="field"><label for="dueDate">Due date (optional)</label><input id="dueDate" type="date"></div><div class="error" id="formError"></div></form>',
+          '<button class="btn secondary" data-close>Cancel</button><button class="btn primary" id="assignSave" type="submit" form="assignForm">Create assignment</button>',
+        );
+        $("assignForm").onsubmit = async (e) => {
+          e.preventDefault();
+          $("assignSave").disabled = true;
+          try {
+            await api("/api/runs", "POST", {
+              sop_id: s.id,
+              assignee: $("assignee").value,
+              due_date: $("dueDate").value,
+            });
+            closeModal();
+            view = "assignments";
+            await load(true);
+            toast("Checklist assigned");
+          } catch (err) {
+            showError(err.message);
+            $("assignSave").disabled = false;
+          }
+        };
+      }
+      function openRun(r) {
+        const done = r.completed.length;
+        modal(
+          r.title,
+          "Assigned to " + r.assignee + " · " + fmt(r.due_date),
+          '<div class="progress"><span style="width:' +
+            Math.round((100 * done) / r.steps.length) +
+            '%"></span></div><p style="margin-bottom:12px">' +
+            done +
+            " of " +
+            r.steps.length +
+            " steps completed</p><div>" +
+            r.steps
+              .map(
+                (step, i) =>
+                  '<label class="checkrow ' +
+                  (r.completed.includes(i) ? "checked" : "") +
+                  '"><input type="checkbox" data-check="' +
+                  i +
+                  '" ' +
+                  (r.completed.includes(i) ? "checked" : "") +
+                  "><span>" +
+                  esc(step) +
+                  "</span></label>",
+              )
+              .join("") +
+            '</div><div class="error" id="formError"></div>',
+          '<button class="btn primary" data-close>Done</button>',
+        );
+        document.querySelectorAll("[data-check]").forEach(
+          (el) =>
+            (el.onchange = async () => {
+              const checked = el.checked;
+              document
+                .querySelectorAll("[data-check]")
+                .forEach((x) => (x.disabled = true));
+              try {
+                const updated = await api("/api/runs/" + r.id, "PATCH", {
+                  index: Number(el.dataset.check),
+                  checked,
+                });
+                state.runs = state.runs.map((x) =>
+                  x.id === r.id ? updated : x,
+                );
+                render();
+                openRun(updated);
+                if (updated.completed.length === updated.steps.length)
+                  toast("Checklist completed!");
+              } catch (err) {
+                el.checked = !checked;
+                document
+                  .querySelectorAll("[data-check]")
+                  .forEach((x) => (x.disabled = false));
+                showError(err.message);
+              }
+            }),
+        );
+      }
+      const examplePrompt =
+        'Create a draft SOP titled "Customer onboarding" in the Customer Success department. Include a brief description and six actionable steps for onboarding a new B2B customer. Use SOPFlow’s create_sop tool to save it.';
+      function connect() {
+        if (!token) return;
+        const localNotice =
+          location.hostname === "localhost" || location.hostname === "127.0.0.1"
+            ? '<div class="warning">You are running locally. Test MCP using npm run test:mcp. Deploy to a public HTTPS Vercel URL before connecting Claude Web.</div>'
+            : "";
+        modal(
+          "Connect Claude",
+          "Use your own Claude account to create real procedures. No AI runs inside SOPFlow.",
+          localNotice +
+            '<div class="field"><label>Remote MCP connector URL</label><div class="copybox"><input id="mcpUrl" readonly value="' +
+            attr(mcpLink()) +
+            '"><button class="btn primary" id="copyMcp">Copy</button></div></div><ol class="instruction-list"><li>Open Claude and go to Settings → Connectors.</li><li>Add a custom web connector named <strong>SOPFlow</strong>.</li><li>Paste the MCP URL above. Select no sign-in if asked.</li><li>Enable SOPFlow in your Claude chat and send the prompt below.</li><li>Refresh this workspace to review, edit, and publish the result.</li></ol><div class="prompt" id="demoPrompt">' +
+            esc(examplePrompt) +
+            '</div><button class="btn secondary" id="copyPrompt">Copy demo prompt</button><div class="field" style="margin:20px 0 4px"><label>Shared workspace link</label><div class="copybox"><input readonly id="workspaceUrl" value="' +
+            attr(workspaceLink()) +
+            '"><button class="btn primary" id="copyWorkspace">Copy</button></div></div><div class="warning">Anyone with either link can access and modify this workspace. Share only with trusted teammates or assignment reviewers. Use fictional data for the demo.</div>',
+          '<button class="btn primary" data-close>Done</button>',
+        );
+        $("copyMcp").onclick = () => copy(mcpLink());
+        $("copyWorkspace").onclick = () => copy(workspaceLink());
+        $("copyPrompt").onclick = () => copy(examplePrompt);
+      }
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.hasAttribute("data-close")) closeModal();
+        if (b.dataset.view) navigate(b.dataset.view);
+        if (b.dataset.action === "create") procedureEditor();
+        if (b.dataset.action === "connect") connect();
+        if (b.dataset.action === "library") navigate("library");
+        if (b.dataset.action === "assignments") navigate("assignments");
+        if (b.dataset.edit) {
+          const s = state.sops.find((x) => x.id === b.dataset.edit);
+          if (s) procedureEditor(s);
+        }
+        if (b.dataset.assign) {
+          const s = state.sops.find((x) => x.id === b.dataset.assign);
+          if (s) assignEditor(s);
+        }
+        if (b.dataset.run) {
+          const r = state.runs.find((x) => x.id === b.dataset.run);
+          if (r) openRun(r);
+        }
+      });
+      $("modalClose").onclick = closeModal;
+      $("modalShell").onclick = (e) => {
+        if (e.target === $("modalShell")) closeModal();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+      });
+      $("connect").onclick = connect;
+      $("sidebarConnect").onclick = connect;
+      $("new").onclick = () => procedureEditor();
+      $("refresh").onclick = async () => {
+        await load();
+        toast("Workspace refreshed");
+      };
+      $("switchWorkspace").onclick = () => {
+        modal(
+          "Switch workspace",
+          "Keep your workspace link before switching.",
+          '<p>Copy the current workspace link to return later.</p><div class="copybox"><input readonly value="' +
+            attr(workspaceLink()) +
+            '"><button class="btn primary" id="copyBeforeSwitch">Copy</button></div>',
+          '<button class="btn secondary" data-close>Cancel</button><button class="btn primary" id="switchConfirm">Switch</button>',
+        );
+        $("copyBeforeSwitch").onclick = () => copy(workspaceLink());
+        $("switchConfirm").onclick = () => {
+          closeModal();
+          cacheToken("");
+          state = { name: "SOPFlow", sops: [], runs: [] };
+          welcome();
+        };
+      };
+      if (token) {
+        cacheToken(token);
+        $("content").innerHTML = '<div class="empty">Loading workspace…</div>';
+        load();
+      } else welcome();
+      setInterval(() => {
+        if (
+          token &&
+          !$("modalShell").classList.contains("open") &&
+          !document.hidden &&
+          document.activeElement !== $("search")
+        )
+          load(true);
+      }, 15000);
+    </script>
+  </body>
+</html>
